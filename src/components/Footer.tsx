@@ -9,8 +9,8 @@ export default function Footer() {
         <span>© Remy Post</span>
       </a>
       <span>
-        Next door: <a className="ul" href="https://tokens.remypost.me">tokens</a> ·{' '}
-        <a className="ul" href="https://aa.remypost.me">aa</a>
+        Next door: <a className="ul" href="https://tokens.personal.remypost.me">tokens</a> ·{' '}
+        <a className="ul" href="https://aa.personal.remypost.me">aa</a>
       </span>
       <span>
         <a className="ul" href="https://remypost.me">remypost.me</a> ·{' '}

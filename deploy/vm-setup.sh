@@ -128,5 +128,5 @@ Then set these repository secrets (Settings > Secrets and variables > Actions):
 Check that the container sees the three mounts (the single-file mount of /proc/1/net/dev is the one to look at):
   ssh n8n 'docker exec specs head -4 /host/net/dev; docker exec specs ls /host/cgroup | head -3; docker exec specs cat /host/run/host.json'
 and that the stream is live through Caddy (events arrive about every 5 seconds):
-  curl -N https://specs.remypost.me/api/v1/stream
+  curl -N https://specs.personal.remypost.me/api/v1/stream
 NEXT

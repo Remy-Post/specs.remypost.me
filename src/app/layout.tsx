@@ -7,7 +7,7 @@ import LiveProvider from '@/components/LiveProvider'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://specs.remypost.me'),
+  metadataBase: new URL('https://specs.personal.remypost.me'),
   title: 'Specs · Remy Post',
   description: 'Memory, CPU, disk and network from Remy’s MacBook Pro and Oracle cloud server, live.',
   robots: { index: false, follow: false },

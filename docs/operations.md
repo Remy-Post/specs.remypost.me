@@ -5,7 +5,7 @@ The data contract: [SPEC.md](SPEC.md).
 
 ```
 Mac:  launchd agent (127.0.0.1:4319)  <-  n8n on Colima, every minute (5 until n8n restarts)  ->  POST /api/v1/ingest
-VM:   Caddy  ->  container "specs" (Next.js + SQLite volume)           ->  https://specs.remypost.me
+VM:   Caddy  ->  container "specs" (Next.js + SQLite volume)           ->  https://specs.personal.remypost.me
 ```
 
 | Where | What | Path or name |
@@ -57,7 +57,7 @@ mounts, and again whenever `deploy/specs-host-sample*` changes.
 ```bash
 ssh n8n 'systemctl list-timers specs-host-sample.timer --no-pager; cat /run/specs-host/host.json'
 ssh n8n 'docker exec specs head -4 /host/net/dev'      # the single-file mount: should list enp0s6
-curl -N https://specs.remypost.me/api/v1/stream         # an event about every 5 s, through Caddy
+curl -N https://specs.personal.remypost.me/api/v1/stream         # an event about every 5 s, through Caddy
 ```
 
 - If `/host/net/dev` is empty or the container will not start because of that mount, the VM page still works: the
@@ -85,7 +85,7 @@ finishes when `/healthz` answers.
   folded in), and single-word system or command-line names such as `node` or `WindowServer`. Anything that looks like a
   file name or a command line (`node build.js`, `npm run deploy`) is dropped. Password managers, VPNs, mail and chat
   apps are always hidden (`DEFAULT_DENY` in `agent/src/sanitize.mjs`); `SPECS_AGENT_DENY` adds to that list and cannot
-  remove from it. Check what is public with `curl -s https://specs.remypost.me/api/v1/latest`.
+  remove from it. Check what is public with `curl -s https://specs.personal.remypost.me/api/v1/latest`.
 - The plist points into this checkout. If the repo moves, or Homebrew moves `node`, run the installer again.
 - Inspect: `launchctl print gui/$(id -u)/me.remypost.specs-agent`. Restart: `launchctl kickstart -k gui/$(id -u)/me.remypost.specs-agent`.
 - The agent listens on `127.0.0.1` only. Colima containers reach it as `host.lima.internal:4319`.
@@ -169,7 +169,7 @@ n8n/deploy.sh
 Check without storing anything (an empty body must answer 400; 401 means the token is wrong):
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' -X POST https://specs.remypost.me/api/v1/ingest \
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://specs.personal.remypost.me/api/v1/ingest \
   -H @<(printf 'Authorization: Bearer %s' "$(security find-generic-password -s specs-remypost-ingest -w)") \
   -H 'Content-Type: application/json' -d '{}'
 ```
@@ -196,8 +196,8 @@ The next push to `main` deploys `main` again: revert the bad commit to keep the 
 
 ```bash
 tail -f ~/Library/Logs/specs-agent.log                                  # Mac agent
-curl -s https://specs.remypost.me/api/health                            # site is up
-curl -s https://specs.remypost.me/api/v1/latest | head -c 400           # newest reading and its receivedAt
+curl -s https://specs.personal.remypost.me/api/health                            # site is up
+curl -s https://specs.personal.remypost.me/api/v1/latest | head -c 400           # newest reading and its receivedAt
 ssh n8n 'docker logs -f --tail 100 specs'                               # app
 ssh n8n 'docker inspect -f "{{.State.Health.Status}}" specs'            # health
 ssh n8n 'cd ~/n8n && docker compose logs --tail 50 caddy'               # certificates, 5xx
@@ -214,7 +214,7 @@ Added at Namecheap on 2026-11-01 (Advanced DNS for `remypost.me`):
 |---|---|---|---|
 | A Record | `specs` | `40.233.100.237` | Automatic |
 
-Check with `dig +short specs.remypost.me @1.1.1.1`. Caddy requests the certificate by itself once the name resolves.
+Check with `dig +short specs.personal.remypost.me @1.1.1.1`. Caddy requests the certificate by itself once the name resolves.
 If it tried before the record existed it backs off for a while; `caddy reload --force` inside the Caddy container
 makes it try again at once. `https://specs.remy-post.duckdns.org` serves the same container and stays as a fallback.
 

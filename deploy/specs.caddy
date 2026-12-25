@@ -29,7 +29,7 @@
 	}
 }
 
-specs.remypost.me {
+specs.personal.remypost.me {
 	import specs
 }
 

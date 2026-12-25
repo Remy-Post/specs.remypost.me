@@ -1,11 +1,11 @@
 # specs.remypost.me
 
 Live memory, CPU, disk and battery numbers from one MacBook Pro, plus the apps using the most memory. Appendix S of
-the Remy Post identity guidelines. Live at https://specs.remypost.me.
+the Remy Post identity guidelines. Live at https://specs.personal.remypost.me.
 
 ```
 Mac:  launchd agent (127.0.0.1:4319)  <-  n8n, every minute (5 until restart) ->  POST /api/v1/ingest
-VM:   Caddy  ->  Next.js + SQLite container                  ->  https://specs.remypost.me
+VM:   Caddy  ->  Next.js + SQLite container                  ->  https://specs.personal.remypost.me
 ```
 
 - `src/` is the site: Next.js 16 (App Router), React 19, Recharts, plain CSS. Readings are stored in SQLite

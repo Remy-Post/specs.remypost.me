@@ -151,7 +151,7 @@ Sections:
 Charts: Recharts in `'use client'` components, `ResponsiveContainer` with `initialDimension` or fixed height,
 accessible: each chart has a visible title and an `aria-label` summary; a `<details>` "Show as table" fallback.
 `AutoRefresh` client component: `router.refresh()` every 60 s while `document.visibilityState === 'visible'`.
-Metadata: title "Specs · Remy Post", `metadataBase` https://specs.remypost.me, `export const viewport` for themeColor.
+Metadata: title "Specs · Remy Post", `metadataBase` https://specs.personal.remypost.me, `export const viewport` for themeColor.
 robots.ts: disallow all (noindex everywhere, like tokens.remypost.me).
 
 ## Docker / VM
@@ -175,7 +175,7 @@ Caddy block (`deploy/specs.caddy`):
 	         X-Robots-Tag "noindex, nofollow, noarchive"; -Server }
 	reverse_proxy specs:3000
 }
-specs.remypost.me { import specs }
+specs.personal.remypost.me { import specs }
 specs.remy-post.duckdns.org { import specs }
 # END specs
 ```
@@ -187,7 +187,7 @@ Schedule Trigger 1.4 `{"rule":{"interval":[{"field":"minutes","minutesInterval":
 HTTP Request 4.5 "Read Mac agent" GET `http://host.lima.internal:4319/v1/snapshot`, timeout 10000, retryOnFail
 true maxTries 2 →
 HTTP Request 4.5 "Ship to specs.remypost.me" POST `INGEST_URL` (constant in build.py, default
-`https://specs.remypost.me/api/v1/ingest`), authentication
+`https://specs.personal.remypost.me/api/v1/ingest`), authentication
 genericCredentialType + genericAuthType httpHeaderAuth, credential `{"httpHeaderAuth":{"id":"specsIngest00001","name":"specs.remypost.me ingest"}}`,
 sendBody json with the previous node's JSON as body, timeout 15000, retryOnFail true maxTries 3 waitBetweenTries 5000.
 Workflow settings: executionOrder v1, timezone America/Toronto, saveDataSuccessExecution "none" (avoid 288 rows/day),
