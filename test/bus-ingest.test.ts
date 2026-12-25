@@ -77,7 +77,7 @@ describe('bus', () => {
 
 describe('currentReading', () => {
   it('prefers a newer live reading, and the stored one when it is newer', () => {
-    insertSnapshot(fixture('2026-11-01T19:05:00.000Z'), new Date())
+    insertSnapshot(fixture('2026-11-01T19:05:00.000Z'), new Date('2026-11-01T19:05:30.000Z'))
     expect(currentReading('mac')?.reading.at).toBe('2026-11-01T19:05:00.000Z')
     bus.publish({ machine: 'mac', reading: fixture('2026-11-01T19:10:00.000Z') })
     expect(currentReading('mac')?.reading.at).toBe('2026-11-01T19:10:00.000Z')

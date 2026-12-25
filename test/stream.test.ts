@@ -79,7 +79,7 @@ describe('GET /api/v1/stream', () => {
   })
 
   it('sends the latest reading of each machine first, from memory or from the database', async () => {
-    insertSnapshot(fixture('2026-11-01T19:05:00.000Z'), new Date())
+    insertSnapshot(fixture('2026-11-01T19:05:00.000Z'), new Date('2026-11-01T19:05:30.000Z'))
     bus.publish({ machine: 'vm', reading: vmReading('2026-11-02T16:00:05.000Z') })
 
     const abort = new AbortController()
