@@ -212,7 +212,7 @@ Added at Namecheap on 2026-11-01 (Advanced DNS for `remypost.me`):
 
 | Type | Host | Value | TTL |
 |---|---|---|---|
-| A Record | `specs` | `40.233.100.237` | Automatic |
+| A Record | `specs.personal` | `40.233.100.237` | Automatic |
 
 Check with `dig +short specs.personal.remypost.me @1.1.1.1`. Caddy requests the certificate by itself once the name resolves.
 If it tried before the record existed it backs off for a while; `caddy reload --force` inside the Caddy container
