@@ -87,14 +87,14 @@ the privacy boundary — test it.)
   Public, no auth, `Access-Control-Allow-Origin: *` like the JSON endpoints.
 - `next.config.ts`: `compress: false` (Caddy compresses). No `experimental.viewTransition`.
 - Read API gains `?machine=mac|vm` (default `mac`, backwards compatible): `/api/v1/latest`, `/api/v1/history`
-  with `range=1h|24h|7d|14d` (default 24h). History points: `{ t, memTotal, memUsed, p1, p2, p3, swapUsed, cpu,
+  with `range=1h|24h|7d|14d|90d` (default 24h). History points: `{ t, memTotal, memUsed, p1, p2, p3, swapUsed, cpu,
   cpuUser, cpuSystem, rx, tx }` where p1/p2/p3 = mac app/wired/compressed, vm used-by-apps/cache/null.
-  Buckets: 1h raw 1-min, 24h 5-min, 7d 60-min, 14d 120-min (SQL GROUP BY on epoch bucket, averages).
+  Buckets: 1h raw 1-min, 24h 5-min, 7d 60-min, 14d 120-min, 90d 720-min (SQL GROUP BY on epoch bucket, averages).
 - Store migration 2 (PRAGMA user_version): new table `readings(machine TEXT NOT NULL, at TEXT NOT NULL,
   received_at TEXT NOT NULL, mem_total INT, mem_used INT, p1 INT, p2 INT, p3 INT, swap_used INT, cpu REAL,
   cpu_user REAL, cpu_system REAL, rx REAL, tx REAL, body TEXT NOT NULL, PRIMARY KEY(machine, at))`, copy every
   `snapshots` row as machine 'mac' (mem_total from body JSON via json_extract), drop `snapshots`, in one
-  transaction. Retention 14 days, pruned on insert. Test the migration on a v1 database fixture.
+  transaction. Retention 90 days (14 until 26 December 2026), pruned on insert. Test the migration on a v1 database fixture.
 - zod schema for VmReading too (used in tests and to validate the sampler's output before publishing).
 
 ## Pages and UI

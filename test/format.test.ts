@@ -71,6 +71,7 @@ describe('Eastern time', () => {
   })
   it('never prints 24:00 at midnight', () => {
     expect(formatStamp(Date.parse('2026-11-02T05:00:00Z'))).toMatch(/00:00$/)
+    expect(formatStamp(Date.parse('2026-11-02T05:00:00Z'), '90d')).toMatch(/Mon.*Nov.*2.*00:00$/)
   })
 })
 

@@ -32,7 +32,7 @@ interface Props {
   summary: string
 }
 
-function Tip({ active, payload, label, formatValue, totalLabel }: TooltipContentProps & Pick<Props, 'formatValue' | 'totalLabel'>) {
+function Tip({ active, payload, label, range, formatValue, totalLabel }: TooltipContentProps & Pick<Props, 'range' | 'formatValue' | 'totalLabel'>) {
   if (!active || !payload?.length || typeof label !== 'number') return null
   // Recharts lists the stack top-down; read it bottom-up like the legend. Values come from the row itself,
   // because a stacked entry's own `value` can be the cumulative top of its band.
@@ -43,7 +43,7 @@ function Tip({ active, payload, label, formatValue, totalLabel }: TooltipContent
   const total = entries.reduce((sum, p) => sum + p.value, 0)
   return (
     <div className="tip" role="presentation">
-      <span className="tip__time">{formatStamp(label)}</span>
+      <span className="tip__time">{formatStamp(label, range)}</span>
       <div className="tip__row" data-total>
         <strong>{formatValue(total)}</strong>
         <span>{totalLabel}</span>
@@ -122,7 +122,7 @@ export default function StackedArea({
               <Tooltip
                 isAnimationActive={false}
                 cursor={{ stroke: 'var(--ink)', strokeOpacity: 0.35, strokeWidth: 1 }}
-                content={(props) => <Tip {...props} formatValue={formatValue} totalLabel={totalLabel} />}
+                content={(props) => <Tip {...props} range={range} formatValue={formatValue} totalLabel={totalLabel} />}
               />
               {series.map((s) => (
                 <Area
@@ -163,7 +163,7 @@ export default function StackedArea({
             <tbody>
               {[...real].reverse().map((r) => (
                 <tr key={r.t}>
-                  <th scope="row">{formatStamp(r.t)}</th>
+                  <th scope="row">{formatStamp(r.t, range)}</th>
                   {series.map((s) => (
                     <td key={s.key}>{formatValue(r[s.key] as number)}</td>
                   ))}

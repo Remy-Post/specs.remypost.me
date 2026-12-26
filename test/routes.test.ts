@@ -47,7 +47,8 @@ describe('parsers', () => {
     expect(parseMachine(['vm', 'mac'])).toBe('vm')
     expect(parseRange('1h')).toBe('1h')
     expect(parseRange('14d')).toBe('14d')
-    expect(parseRange('90d')).toBe('24h')
+    expect(parseRange('90d')).toBe('90d')
+    expect(parseRange('91d')).toBe('24h')
     expect(parseRange(null)).toBe('24h')
   })
 })
@@ -98,7 +99,7 @@ describe('GET /api/v1/history', () => {
     expect(body).toMatchObject({ machine: 'vm', range: '1h', bucketMinutes: 1 })
     expect(body.points).toHaveLength(1)
     expect(body.points[0]).toMatchObject({ p3: null, rx: 1235 })
-    for (const [range, minutes] of [['7d', 60], ['14d', 120]] as const) {
+    for (const [range, minutes] of [['7d', 60], ['14d', 120], ['90d', 720]] as const) {
       const h = await (await history(req(`/api/v1/history?machine=vm&range=${range}`))).json()
       expect(h).toMatchObject({ range, bucketMinutes: minutes })
     }

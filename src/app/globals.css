@@ -611,7 +611,8 @@ code {
 }
 .rangebar a {
   display: block;
-  padding: 0.55rem 1rem;
+  /* Five ranges have to fit beside the label on a 320px phone. */
+  padding: 0.55rem clamp(0.6rem, 3.2vw, 1rem);
   font-family: var(--f-mono);
   font-size: 0.78rem;
   color: var(--stone);

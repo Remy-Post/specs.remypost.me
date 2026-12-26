@@ -64,7 +64,18 @@ const dayClock = new Intl.DateTimeFormat('en-CA', {
   minute: '2-digit',
   hourCycle: 'h23',
 })
+const dateClock = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TZ,
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
 const weekday = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', day: 'numeric' })
+const monthDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, day: 'numeric', month: 'short' })
+const weekdayName = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short' })
 const longDate = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' })
 
 const hourOfDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' })
@@ -72,6 +83,11 @@ const hourOfDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: '2-digi
 /** Hour of the day (0-23) in Eastern. */
 export function easternHour(ms: number): number {
   return Number(hourOfDay.format(ms))
+}
+
+/** Whether it is Monday in Eastern. */
+export function easternMonday(ms: number): boolean {
+  return weekdayName.format(ms).startsWith('Mon')
 }
 
 const clockSeconds = new Intl.DateTimeFormat('en-CA', {
@@ -92,14 +108,15 @@ export function formatClock(ms: number): string {
   return `${clock.format(ms)} ET`
 }
 
-/** Chart tick: the clock for 1h and 24h, the weekday and date for 7d and 14d. */
+/** Chart tick: the clock for 1h and 24h, the weekday and date for 7d and 14d, the month and date for 90d. */
 export function formatTick(ms: number, range: Range): string {
+  if (range === '90d') return monthDay.format(ms)
   return range === '1h' || range === '24h' ? clock.format(ms) : weekday.format(ms)
 }
 
-/** Tooltip and table label: "Sun 14:05". */
-export function formatStamp(ms: number): string {
-  return dayClock.format(ms).replace(',', '')
+/** Tooltip and table label: "Sun 14:05", or "Sun, Nov 1, 14:05" for 90d. */
+export function formatStamp(ms: number, range?: Range): string {
+  return range === '90d' ? dateClock.format(ms) : dayClock.format(ms).replace(',', '')
 }
 
 export function formatDate(ms: number): string {

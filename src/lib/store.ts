@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { BUCKET_MINUTES, RANGE_MS } from './machines'
 import type { History, HistoryPoint, MachineId, Range, ReadingOf, Snapshot, VmReading } from './schema'
 
-const RETENTION_MS = 14 * 24 * 3600 * 1000
+const RETENTION_MS = 90 * 24 * 3600 * 1000
 
 // Node 26 renamed DatabaseSync to Database and kept the old name as a doc-deprecated alias.
 // Prefer the new name; fall back so the same code runs on Node 24.
@@ -53,6 +53,10 @@ const MIGRATIONS = [
           mem_wired, mem_compressed, swap_used, cpu, cpu_user, cpu_system, NULL, NULL, body
      FROM snapshots;
    DROP TABLE snapshots`,
+  // v3: the charts read only the numbers, so give them an index that holds them all. Without it a 90-day chart
+  // reads every stored body too, which blocks the server for seconds when the file is not in memory.
+  `CREATE INDEX readings_chart ON readings
+     (machine, at, mem_total, mem_used, p1, p2, p3, swap_used, cpu, cpu_user, cpu_system, rx, tx)`,
 ]
 
 /** A stored reading and when the server received it. */
@@ -226,7 +230,7 @@ export function latestReading<M extends MachineId>(
   return { receivedAt: row.received_at, reading: JSON.parse(row.body) as ReadingOf<M> }
 }
 
-// The GROUP BY scans every row in range (about 20k a machine at 14 days) on the synchronous driver, and every
+// The GROUP BY scans every row in range (about 130k a machine at 90 days) on the synchronous driver, and every
 // open page and API client asks for the same few (machine, range) pairs. Minute rows are the finest grain, so a
 // short memo loses nothing visible; a new row clears it so a fresh minute shows at once.
 const HISTORY_TTL_MS = 30_000
@@ -268,8 +272,8 @@ interface Row {
 const round1 = (n: number) => Math.round(n * 10) / 10
 
 /**
- * Averages into buckets that fit the screen: 1h raw minutes, 24h 5-min, 7d hourly, 14d 2-hourly. Each point's `t`
- * is the start of its bucket. The window starts on a bucket edge, so the first bucket is never a partial average.
+ * Averages into buckets that fit the screen: 1h raw minutes, 24h 5-min, 7d hourly, 14d 2-hourly, 90d
+ * half days. Each point's `t` is the start of its bucket. The window starts on a bucket edge, so the first bucket is never a partial average.
  */
 export function history(machine: MachineId, range: Range, now: Date = new Date(), db: DatabaseSync = get()): History {
   const bucketMinutes = BUCKET_MINUTES[range]

@@ -39,14 +39,14 @@ describe('store', () => {
   it('creates the file and its folder, in WAL mode, at the current schema version', () => {
     const db = openDatabase(process.env.SPECS_DB_PATH as string)
     expect((db.prepare('PRAGMA journal_mode').get() as { journal_mode: string }).journal_mode).toBe('wal')
-    expect(version(db)).toBe(2)
+    expect(version(db)).toBe(3)
     db.close()
   })
 
   it('reopens an existing database without migrating twice', () => {
     openDatabase(process.env.SPECS_DB_PATH as string).close()
     const db = openDatabase(process.env.SPECS_DB_PATH as string)
-    expect(version(db)).toBe(2)
+    expect(version(db)).toBe(3)
     db.close()
   })
 
@@ -173,6 +173,9 @@ describe('history buckets', () => {
     expect(history('mac', '24h', now).points).toHaveLength(0)
     expect(history('mac', '7d', now).points).toHaveLength(1)
     expect(history('mac', '14d', now).points).toHaveLength(2)
+    insertSnapshot(fixture(minutesBefore(80 * 24 * 60)), now)
+    expect(history('mac', '14d', now).points).toHaveLength(2)
+    expect(history('mac', '90d', now)).toMatchObject({ bucketMinutes: 720, points: { length: 3 } })
   })
 
   it('carries the VM numbers: used, cache, no third part, network', () => {
@@ -204,31 +207,42 @@ describe('history buckets', () => {
 })
 
 describe('retention', () => {
-  it('prunes each machine\'s readings older than 14 days when a new one arrives', () => {
-    const old = new Date('2026-10-15T12:00:00.000Z')
-    insertSnapshot(fixture('2026-10-15T12:00:00.000Z'), old)
-    insertVmReading(vmReading('2026-10-15T12:00:00.000Z'), old)
-    insertSnapshot(fixture('2026-10-20T12:00:00.000Z'), new Date('2026-10-20T12:00:00.000Z'))
+  it('prunes each machine\'s readings older than 90 days when a new one arrives', () => {
+    const old = new Date('2026-08-01T12:00:00.000Z')
+    insertSnapshot(fixture('2026-08-01T12:00:00.000Z'), old)
+    insertVmReading(vmReading('2026-08-01T12:00:00.000Z'), old)
+    insertSnapshot(fixture('2026-08-10T12:00:00.000Z'), new Date('2026-08-10T12:00:00.000Z'))
     expect(latestReading('mac')).not.toBeNull()
 
     insertSnapshot(fixture(minutesBefore(5)), now)
     insertVmReading(vmReading(minutesBefore(1)), now)
 
     const db = openDatabase(process.env.SPECS_DB_PATH as string)
-    // The October rows are gone, not just outside the window; 20 October is 12 days old and stays.
+    // The 1 August rows are gone, not just outside the window; 10 August is 83 days old and stays.
     expect(count(db, 'mac')).toBe(2)
     expect(count(db, 'vm')).toBe(1)
     expect((db.prepare("SELECT min(at) AS at FROM readings WHERE machine = 'mac'").get() as { at: string }).at).toBe(
-      '2026-10-20T12:00:00.000Z',
+      '2026-08-10T12:00:00.000Z',
     )
     db.close()
   })
 
   it('keeps a reading exactly inside the window', () => {
-    insertSnapshot(fixture(minutesBefore(14 * 24 * 60 - 1)), now)
+    insertSnapshot(fixture(minutesBefore(90 * 24 * 60 - 1)), now)
     insertSnapshot(fixture(minutesBefore(5)), now)
     const db = openDatabase(process.env.SPECS_DB_PATH as string)
     expect(count(db, 'mac')).toBe(2)
+    db.close()
+  })
+})
+
+describe('chart index', () => {
+  it('answers a chart without reading the stored bodies', () => {
+    const db = openDatabase(process.env.SPECS_DB_PATH as string)
+    const plan = db
+      .prepare("EXPLAIN QUERY PLAN SELECT at, avg(mem_used), avg(cpu), avg(tx) FROM readings WHERE machine = 'vm' AND at >= '2026' GROUP BY at")
+      .all() as { detail: string }[]
+    expect(plan.some((p) => p.detail.includes('COVERING INDEX readings_chart'))).toBe(true)
     db.close()
   })
 })
@@ -250,7 +264,7 @@ describe('migration 2 (v1 database)', () => {
     createV1Database(path, v1rows())
 
     const db = openDatabase(path)
-    expect(version(db)).toBe(2)
+    expect(version(db)).toBe(3)
     expect(count(db)).toBe(2)
     expect(count(db, 'mac')).toBe(2)
     expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'snapshots'").all()).toEqual([])
@@ -286,7 +300,7 @@ describe('migration 2 (v1 database)', () => {
     createV1Database(path, v1rows())
     openDatabase(path).close()
     const again = openDatabase(path)
-    expect(version(again)).toBe(2)
+    expect(version(again)).toBe(3)
     expect(count(again)).toBe(2)
     again.close()
   })

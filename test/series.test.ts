@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { HistoryPoint } from '@/lib/schema'
 import { compareRows } from '@/lib/compare'
+import { formatStamp } from '@/lib/format'
 import { cpuRows, gapMinutes, memoryRows, steps, timeTicks, vmMemoryRows } from '@/lib/series'
 
 const GB = 1024 ** 3
@@ -93,6 +94,14 @@ describe('axis helpers', () => {
   it('puts 14d ticks on Eastern midnights', () => {
     const to = Date.parse('2026-11-02T19:30:00Z')
     expect(timeTicks(to - 14 * 24 * 3600_000, to, '14d')).toHaveLength(14)
+  })
+
+  it('puts 90d ticks on every second Eastern Monday midnight, across the clock change', () => {
+    const to = Date.parse('2026-11-20T19:30:00Z')
+    const ticks = timeTicks(to - 90 * 24 * 3600_000, to, '90d')
+    expect(ticks).toHaveLength(6)
+    expect(ticks.at(-1)).toBeLessThan(to - 9 * 24 * 3600_000)
+    expect(ticks.map((t) => formatStamp(t)).every((s) => /^Mon\.? 00:00$/.test(s))).toBe(true)
   })
 
   it('puts 7d ticks on Eastern midnights', () => {

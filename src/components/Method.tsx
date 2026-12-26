@@ -16,7 +16,7 @@ export default function Method() {
           is.
         </li>
         <li>
-          Readings are kept for 14 days. The charts average them into buckets that fit the screen.
+          Readings are kept for 90 days. The charts average them into buckets that fit the screen.
         </li>
         <li>
           Only numbers and app or service names are published: no file paths, arguments, users, hostnames, serials,

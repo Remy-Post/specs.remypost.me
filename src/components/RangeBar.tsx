@@ -7,6 +7,7 @@ const OPTIONS: { range: Range; label: string; name: string }[] = [
   { range: '24h', label: '24h', name: 'Last 24 hours' },
   { range: '7d', label: '7d', name: 'Last 7 days' },
   { range: '14d', label: '14d', name: 'Last 14 days' },
+  { range: '90d', label: '90d', name: 'Last 90 days' },
 ]
 
 /** The chart range, kept on the page: each link reloads the same page with `?range=`. */

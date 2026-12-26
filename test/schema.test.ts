@@ -95,7 +95,7 @@ describe('issuePaths', () => {
 describe('parseRange', () => {
   it('defaults to 24h and accepts 7d', () => {
     expect(parseRange(undefined)).toBe('24h')
-    expect(parseRange('90d')).toBe('24h')
+    expect(parseRange('30d')).toBe('24h')
     expect(parseRange('7d')).toBe('7d')
     expect(parseRange(['7d', '24h'])).toBe('7d')
   })

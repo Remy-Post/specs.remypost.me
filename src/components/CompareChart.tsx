@@ -27,13 +27,13 @@ const STYLE = {
 
 const pct = (n: number) => `${(Math.round(n * 10) / 10).toString()}%`
 
-function Tip({ active, payload, label }: TooltipContentProps) {
+function Tip({ active, payload, label, range }: TooltipContentProps & Pick<Props, 'range'>) {
   if (!active || !payload?.length || typeof label !== 'number') return null
   const row = payload[0]?.payload as CompareRow | undefined
   if (!row) return null
   return (
     <div className="tip" role="presentation">
-      <span className="tip__time">{formatStamp(label)}</span>
+      <span className="tip__time">{formatStamp(label, range)}</span>
       {KEYS.map((k) => (
         <div className="tip__row" key={k}>
           <span className="tip__key" style={{ background: STYLE[k].color }} />
@@ -94,7 +94,7 @@ export default function CompareChart({ rows, range, from, to, caption, summary }
               <Tooltip
                 isAnimationActive={false}
                 cursor={{ stroke: 'var(--ink)', strokeOpacity: 0.35, strokeWidth: 1 }}
-                content={(props) => <Tip {...props} />}
+                content={(props) => <Tip {...props} range={range} />}
               />
               {KEYS.map((k) => (
                 <Line
@@ -137,7 +137,7 @@ export default function CompareChart({ rows, range, from, to, caption, summary }
             <tbody>
               {[...real].reverse().map((r) => (
                 <tr key={r.t}>
-                  <th scope="row">{formatStamp(r.t)}</th>
+                  <th scope="row">{formatStamp(r.t, range)}</th>
                   {KEYS.map((k) => (
                     <td key={k}>{r[k] === null ? '—' : pct(r[k])}</td>
                   ))}

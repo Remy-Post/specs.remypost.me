@@ -66,7 +66,7 @@ curl -N https://specs.personal.remypost.me/api/v1/stream         # an event abou
   `containers.json` is more than 3 minutes old, all of them are.
 - Local runs: `SPECS_VM_SAMPLER=off` turns it off, `SPECS_HOST_PROC`, `SPECS_HOST_CGROUP`, `SPECS_HOST_NETDEV`,
   `SPECS_HOST_RUN` and `SPECS_HOST_DISK` point it at fixture folders (see `.env.example`).
-- The sampler writes one row a minute for 14 days. The VM has no history from before the first deploy of this change.
+- The sampler writes one row a minute, kept for 90 days (about 380 MB for both machines). The VM has no history from before the first deploy of this change.
 
 ## Install the Mac agent
 

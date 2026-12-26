@@ -22,13 +22,14 @@ export const TAB_DESCRIPTION: Record<TabId, string> = {
 
 // Literal paths, so typedRoutes can check every one of them. The default range is left out of the URL.
 const HREFS = {
-  mac: { '1h': '/mac?range=1h', '24h': '/mac', '7d': '/mac?range=7d', '14d': '/mac?range=14d' },
-  vm: { '1h': '/vm?range=1h', '24h': '/vm', '7d': '/vm?range=7d', '14d': '/vm?range=14d' },
+  mac: { '1h': '/mac?range=1h', '24h': '/mac', '7d': '/mac?range=7d', '14d': '/mac?range=14d', '90d': '/mac?range=90d' },
+  vm: { '1h': '/vm?range=1h', '24h': '/vm', '7d': '/vm?range=7d', '14d': '/vm?range=14d', '90d': '/vm?range=90d' },
   compare: {
     '1h': '/compare?range=1h',
     '24h': '/compare',
     '7d': '/compare?range=7d',
     '14d': '/compare?range=14d',
+    '90d': '/compare?range=90d',
   },
 } as const satisfies Record<TabId, Record<Range, Route>>
 

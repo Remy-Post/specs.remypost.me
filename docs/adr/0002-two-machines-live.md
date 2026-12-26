@@ -31,7 +31,7 @@ systemd timer (minutely):                               └─ one row per minut
   pages, so the Mac view updates within seconds of arriving.
 - **One table for both machines**, `readings(machine, at)` with the common numbers as columns and the full reading
   as JSON. Charts aggregate in SQL into buckets that fit the screen (1 h raw, 24 h 5-min, 7 d hourly, 14 d 2-hourly).
-- **Retention 14 days** for both machines; older rows are deleted on write.
+- **Retention 90 days** for both machines (14 until 26 December 2026, when Remy asked for more); older rows are deleted on write.
 - **Views**: `/mac`, `/vm`, `/compare` behind a switch under the nameplate; `/` redirects to `/mac`. Tab switches
   animate with React 19.3 `<ViewTransition>` (no config in Next 16.4); detail panels open from each figure. The
   `<main>` shell sits in the `(site)` route-group layout: React plays a `<ViewTransition>`'s enter and exit only when

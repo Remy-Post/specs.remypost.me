@@ -1,5 +1,5 @@
 import type { HistoryPoint } from './schema'
-import { easternHour, toGB } from './format'
+import { easternHour, easternMonday, toGB } from './format'
 import type { Range } from './schema'
 import type { MachineId } from './machines'
 
@@ -72,7 +72,10 @@ export function cpuRows(points: HistoryPoint[], bucketMinutes: number, machine: 
 
 const HOUR = 60 * MINUTE
 
-/** Axis ticks: every 10 minutes for 1h, every fourth Eastern hour for 24h, every Eastern midnight for 7d and 14d. */
+/**
+ * Axis ticks: every 10 minutes for 1h, every fourth Eastern hour for 24h, every Eastern midnight for 7d and 14d,
+ * and the midnight that starts every second Monday for 90d.
+ */
 export function timeTicks(from: number, to: number, range: Range): number[] {
   const ticks: number[] = []
   if (range === '1h') {
@@ -81,9 +84,12 @@ export function timeTicks(from: number, to: number, range: Range): number[] {
   }
   for (let t = Math.ceil(from / HOUR) * HOUR; t <= to; t += HOUR) {
     const hour = easternHour(t)
-    if (range === '24h' ? hour % 4 === 0 : hour === 0) ticks.push(t)
+    if (range === '24h' ? hour % 4 === 0 : hour === 0 && (range !== '90d' || easternMonday(t))) ticks.push(t)
   }
-  return ticks
+  if (range !== '90d') return ticks
+  // Labels are wide next to a day, so leave room for half of one at the right edge and skip every other week.
+  const clear = ticks.filter((t) => t <= to - 9 * 24 * HOUR)
+  return clear.filter((_, i) => (clear.length - 1 - i) % 2 === 0)
 }
 
 /** Evenly spaced axis ticks from 0 to `max`: 0, 12, 24, 36, 48. */
