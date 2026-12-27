@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Built natively on the arm64 VM (Oracle Ampere A1); nothing here is architecture-specific.
 # The digest is the multi-arch index for this tag; Dependabot moves tag and digest together.
-FROM node:26.13.0-alpine3.24@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS base
+FROM node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS base
 
 FROM base AS deps
 WORKDIR /app
